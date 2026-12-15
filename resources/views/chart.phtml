@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+use AbovilleSosa\AbovilleSosaModule;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
+
+/**
+ * Graphe « Toile » (menu Graphes).
+ *
+ * @var string                                          $title
+ * @var AbovilleSosaModule                              $module
+ * @var \Fisharebest\Webtrees\Tree                      $tree
+ * @var Individual                                      $individual
+ * @var array<int,array{xref:string,src:string,public:bool}> $refs
+ * @var int                                             $k
+ * @var array<string,mixed>|null                        $entry
+ * @var array<int,array<string,mixed>>                  $sets
+ * @var array<string,mixed>                             $shared
+ */
+
+$t = static fn (string $s, string ...$a): string => I18N::translate($s, ...$a);
+?>
+
+<h2 class="wt-page-title"><?= e($title) ?></h2>
+
+<form method="post" action="<?= e(route('module', ['module' => $module->name(), 'action' => 'Chart', 'tree' => $tree->name()])) ?>" class="wt-page-options wt-page-options-chart d-print-none mb-3">
+    <?= csrf_field() ?>
+    <div class="row mb-2">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="sa-xref"><?= $t('Individual') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <?= view('components/select-individual', ['name' => 'xref', 'id' => 'sa-xref', 'individual' => $individual, 'tree' => $tree, 'required' => true]) ?>
+        </div>
+    </div>
+    <div class="row mb-2">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="sa-ref"><?= $t('Reference individual') ?></label>
+        <div class="col-sm-9 wt-page-options-value">
+            <select class="form-select" name="ref" id="sa-ref">
+                <?php foreach ($refs as $i => $r) : ?>
+                    <?php $ri = Registry::individualFactory()->make($r['xref'], $tree); ?>
+                    <option value="<?= e($r['xref']) ?>" <?= $i === $k ? 'selected' : '' ?>>
+                        <?= e(AbovilleSosaModule::plainName($ri, $r['xref']) . ' ' . AbovilleSosaModule::lifespan($ri)) ?>
+                    </option>
+                <?php endforeach ?>
+            </select>
+        </div>
+    </div>
+    <div class="row mb-2">
+        <div class="col-sm-3"></div>
+        <div class="col-sm-9"><button type="submit" class="btn btn-primary"><?= $t('Show') ?></button></div>
+    </div>
+</form>
+
+<div class="wt-sosa-toile wt-page-content">
+    <?= view($module->name() . '::toile-lib') ?>
+    <?php if ($refs === []) : ?>
+        <p class="text-muted"><?= $t('No reference individual. Use + in the Sosa-d’Aboville sidebar of an individual’s page.') ?></p>
+    <?php elseif ($entry !== null && $entry['self']) : ?>
+        <p class="text-muted"><?= $t('This individual is the reference individual.') ?></p>
+    <?php elseif ($sets === [] || $sets[0]['data'] === null || $sets[0]['data']['paths'] === []) : ?>
+        <p class="text-muted"><?= $t('No link found.') ?></p>
+    <?php else : ?>
+        <?php if ($sets[0]['num'] !== '') : ?>
+            <p><?= $t('number') ?> <strong><?= e($sets[0]['num']) ?></strong></p>
+        <?php endif ?>
+        <?= view($module->name() . '::toile', ['sets' => $sets, 'shared' => $shared, 'chart' => true]) ?>
+    <?php endif ?>
+</div>

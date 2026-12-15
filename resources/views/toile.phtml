@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * Visionneuse « Toile » (onglet de la fiche et graphe du menu Graphes).
+ *
+ * @var array<int,array<string,mixed>> $sets    individus de référence et leurs chemins (AbovilleSosaModule::toileSet)
+ * @var array<string,mixed>            $shared  données communes (AbovilleSosaModule::toileShared)
+ * @var string                         $search  champ de recherche d'un individu ('' : aucun)
+ * @var bool                           $chart   page du menu Graphes
+ */
+
+$search ??= '';
+$chart  ??= false;
+
+$t = static fn (string $s, string ...$a): string => I18N::translate($s, ...$a);
+
+$labels = [
+    'paths'    => $t('Paths'),
+    'all'      => $t('Show all'),
+    'close'    => $t('Close'),
+    'loading'  => $t('Loading…'),
+    'fiche'    => $t('Go to the individual’s page'),
+    'title'    => $t('Kinship web'),
+    'and'      => $t('and'),
+    'number'   => $t('number'),
+    'none'     => $t('No link found.'),
+    'isSelf'   => $t('This individual is the reference individual.'),
+    'dnaTotal' => $t('Shared DNA'),
+    'dnaHint'  => $t('Theoretical average share of DNA; the real share varies around this value. Marriages, common descendants, adoptions and individuals without sex: 0 %%.'),
+    'legend'   => [$t('by blood'), $t('marriage, individual’s side'), $t('marriage, reference side'), $t('indirect link')],
+    'cat'      => [
+        'dir' => $t('direct line'),
+        'col' => $t('common ancestor'),
+        'des' => $t('common descendant'),
+        'all' => $t('marriage link'),
+        'ind' => $t('indirect link'),
+    ],
+    'saved'    => $t('Site settings saved.'),
+    'auto'     => $t('auto'),
+    'dec'      => preg_match('/1(\D)5/u', I18N::number(1.5, 1), $m) ? $m[1] : '.',
+    'eff'      => $t('years/cm when horizontal, so that the text fits in the box'),
+    'perCm'    => $t('years per cm'),
+];
+?>
+
+<div class="sa-toile">
+    <script type="application/json" class="sa-data"><?= json_encode($shared + ['sets' => $sets, 'chart' => $chart, 'labels' => $labels], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+
+    <div class="sa-refs-wrap d-flex flex-wrap align-items-center gap-2">
+        <div class="sa-refs" hidden></div>
+        <?php if ($search !== '') : ?>
+            <div class="sa-find" title="<?= $t('Add a reference individual for this view (up to 5 at a time)') ?>"><?= $search ?></div>
+        <?php endif ?>
+    </div>
+
+    <div class="sa-stage">
+        <svg class="sa-svg" xmlns="http://www.w3.org/2000/svg"><g class="sa-vp"></g></svg>
+
+        <div class="sa-bar sa-bar-l sa-rbars"></div>
+        <div class="sa-empty" hidden><?= $t('Choose a reference individual who is linked to this individual.') ?></div>
+
+        <div class="sa-bar sa-bar-r">
+            <button type="button" class="sa-btn sa-zoom-out" title="<?= $t('Zoom out') ?>">−</button>
+            <button type="button" class="sa-btn sa-zoom-in" title="<?= $t('Zoom in') ?>">+</button>
+            <button type="button" class="sa-btn sa-fit" title="<?= $t('Fit to window') ?>">⤢</button>
+            <button type="button" class="sa-btn sa-rot-l" title="<?= $t('Rotate 90° counter-clockwise') ?>">↺</button>
+            <button type="button" class="sa-btn sa-rot-r" title="<?= $t('Rotate 90° clockwise') ?>">↻</button>
+            <button type="button" class="sa-btn sa-gear" title="<?= $t('Kinship web settings') ?>">⚙</button>
+            <button type="button" class="sa-btn sa-full" title="<?= $t('Full screen') ?>">⛶</button>
+            <button type="button" class="sa-btn sa-pdf" title="<?= $t('Export as PDF') ?>">PDF</button>
+        </div>
+
+        <div class="sa-set" hidden>
+            <button type="button" class="sa-pop-x sa-set-x" title="<?= $t('Close') ?>">×</button>
+            <div class="fw-bold mb-1"><?= $t('Kinship web settings') ?></div>
+            <div class="sa-row"><label><?= $t('Box height') ?></label><span><input type="number" min="1" max="100" step="1" data-k="by"> <?= $t('years') ?></span></div>
+            <div class="sa-row"><label></label><label class="sa-chk"><input type="checkbox" data-k="life"> <?= $t('lifespan') ?></label></div>
+            <div class="sa-row"><label><?= $t('Scale') ?></label><span><input type="number" min="0.5" max="200" step="0.5" data-k="ypc"> <?= $t('years per cm') ?> <small class="sa-eff text-muted"></small></span></div>
+            <div class="sa-row"><label><?= $t('Years') ?></label><span><input type="number" min="0" max="3000" step="10" data-k="ymin" placeholder="<?= $t('auto') ?>"> – <input type="number" min="0" max="3000" step="10" data-k="ymax" placeholder="<?= $t('auto') ?>"></span></div>
+            <div class="sa-row"><label><?= $t('Image') ?></label>
+                <select data-k="img"><option value="p"><?= $t('portrait') ?></option><option value="a"><?= $t('coat of arms') ?></option></select></div>
+            <div class="sa-row"><label><?= $t('Coat of arms') ?></label>
+                <select data-k="at"><option value="m"><?= $t('passed on to sons') ?></option><option value="f"><?= $t('also to daughters') ?></option></select></div>
+            <div class="sa-row"><label><?= $t('Names') ?></label>
+                <select data-k="an"><option value="e"><?= $t('exact spelling') ?></option><option value="v"><?= $t('variants allowed') ?></option></select></div>
+            <div class="text-muted sa-hint"><?= $t('Your settings are kept in this browser.') ?></div>
+            <div class="mt-1">
+                <button type="button" class="btn btn-sm btn-outline-secondary sa-reset"><?= $t('Site settings') ?></button>
+                <button type="button" class="btn btn-sm btn-outline-primary sa-save-site" hidden><?= $t('Save as site settings') ?></button>
+            </div>
+        </div>
+
+        <div class="sa-pop" hidden></div>
+    </div>
+
+    <div class="sa-paths"></div>
+
+    <div class="sa-legend small text-muted mt-1">
+        <span><i class="sa-key" style="border-color:#0d6efd"></i> <?= $t('reference individual') ?></span>
+        <span><i class="sa-key" style="border-color:#198754"></i> <?= $t('this individual') ?></span>
+        <span><i class="sa-key" style="border-color:#b8860b"></i> <?= $t('common ancestor') ?></span>
+        <span><i class="sa-key" style="border-color:#e67e22"></i> <?= $t('common descendant') ?></span>
+        <span><i class="sa-line"></i> <?= $t('by blood') ?></span>
+        <span><i class="sa-line" style="border-color:#8a8a8a"></i> <?= $t('marriage, individual’s side') ?></span>
+        <span><i class="sa-line" style="border-color:#cfcfcf"></i> <?= $t('marriage, reference side') ?> (∞)</span>
+        <span><i class="sa-line" style="border-top-style:dashed"></i> <?= $t('indirect link') ?></span>
+    </div>
+</div>
+<script>window.SaToile && window.SaToile.init(document.currentScript.previousElementSibling);</script>

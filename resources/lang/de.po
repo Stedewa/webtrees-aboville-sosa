@@ -1,0 +1,336 @@
+# Sosa-d'Aboville — German / Deutsch
+# Source texts: English (src/, resources/views/).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+
+msgid "%s ancestors, %s relatives"
+msgstr "%s Vorfahren, %s Verwandte"
+
+msgid "%s shortest shown"
+msgstr "die %s kürzesten angezeigt"
+
+msgid "Add a reference individual for this view (up to 5 at a time)"
+msgstr "Bezugsperson für diese Ansicht hinzufügen (höchstens 5 gleichzeitig)"
+
+msgid "Add this individual as a reference"
+msgstr "Diese Person als Bezugsperson hinzufügen"
+
+msgid "Adoption / foster care"
+msgstr "Adoption / Pflegschaft"
+
+msgid "also %s"
+msgstr "auch %s"
+
+msgid "also to daughters"
+msgstr "auch an Töchter"
+
+msgid "Ancestors"
+msgstr "Vorfahren"
+
+msgid "and"
+msgstr "und"
+
+msgid "auto"
+msgstr "auto"
+
+msgid "Box height"
+msgstr "Höhe eines Kästchens"
+
+msgid "by blood"
+msgstr "blutsverwandt"
+
+msgid "Calculated data deleted. It will be recalculated when needed."
+msgstr "Berechnete Daten gelöscht. Sie werden bei Bedarf neu berechnet."
+
+msgid "Choose a reference individual who is linked to this individual."
+msgstr "Wählen Sie eine Bezugsperson, die mit dieser Person verbunden ist."
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Coat of arms"
+msgstr "Wappen"
+
+msgid "coat of arms"
+msgstr "Wappen"
+
+msgid "Collateral branches"
+msgstr "Seitenlinien"
+
+msgid "common ancestor"
+msgstr "gemeinsamer Vorfahre"
+
+msgid "common descendant"
+msgstr "gemeinsamer Nachkomme"
+
+msgid "Common descendants"
+msgstr "Gemeinsame Nachkommen"
+
+msgid "Delete all calculated numbers and the cache of this tree? They will be recalculated when needed."
+msgstr "Alle berechneten Nummern und den Zwischenspeicher dieses Stammbaums löschen? Sie werden bei Bedarf neu berechnet."
+
+msgid "Delete calculated data"
+msgstr "Berechnete Daten löschen"
+
+msgid "Descendants"
+msgstr "Nachkommen"
+
+msgid "Direct line"
+msgstr "Direkte Linie"
+
+msgid "direct line"
+msgstr "direkte Linie"
+
+msgid "Direct lines"
+msgstr "Direkte Linien"
+
+msgid "Drag to move"
+msgstr "Zum Verschieben ziehen"
+
+msgid "exact spelling"
+msgstr "genaue Schreibweise"
+
+msgid "Export as PDF"
+msgstr "Als PDF exportieren"
+
+msgid "Exported on %s"
+msgstr "Exportiert am %s"
+
+msgid "Fit to window"
+msgstr "An Fenster anpassen"
+
+msgid "Full screen"
+msgstr "Vollbild"
+
+msgid "generation %s"
+msgstr "Generation %s"
+
+msgid "Go to the individual’s page"
+msgstr "Zur Personenseite"
+
+msgid "has:"
+msgstr "hat:"
+
+msgid "Hidden from visitors — click to show"
+msgstr "Für Besucher verborgen — zum Anzeigen klicken"
+
+msgid "Ignored"
+msgstr "Ignoriert"
+
+msgid "Image"
+msgstr "Bild"
+
+msgid "Indirect"
+msgstr "Indirekt"
+
+msgid "Indirect link"
+msgstr "Indirekte Verbindung"
+
+msgid "indirect link"
+msgstr "indirekte Verbindung"
+
+msgid "Indirect links"
+msgstr "Indirekte Verbindungen"
+
+msgid "Individual"
+msgstr "Person"
+
+msgid "Individual of other sex (X)"
+msgstr "Person mit Geschlecht „andere“ (X)"
+
+msgid "Individual of unknown sex (U)"
+msgstr "Person mit unbekanntem Geschlecht (U)"
+
+msgid "Kinship web"
+msgstr "Verwandtschaftsnetz"
+
+msgid "Kinship web settings"
+msgstr "Einstellungen des Verwandtschaftsnetzes"
+
+msgid "lifespan"
+msgstr "Lebensdauer"
+
+msgid "Links & S.-d'A."
+msgstr "Verbindungen & S.-d'A."
+
+msgid "Loading…"
+msgstr "Wird geladen…"
+
+msgid "Main reference"
+msgstr "Hauptbezugsperson"
+
+msgid "marriage"
+msgstr "Heirat"
+
+msgid "marriage link"
+msgstr "Heiratsverbindung"
+
+msgid "marriage, individual’s side"
+msgstr "Heirat, Seite der Person"
+
+msgid "marriage, reference side"
+msgstr "Heirat, Seite der Bezugsperson"
+
+msgid "Marriages"
+msgstr "Heiratsverbindungen"
+
+msgid "My individual"
+msgstr "Meine Person"
+
+msgid "Names"
+msgstr "Namen"
+
+msgid "No facts recorded."
+msgstr "Keine Fakten erfasst."
+
+msgid "No link found."
+msgstr "Keine Verbindung gefunden."
+
+msgid "No reference individual."
+msgstr "Keine Bezugsperson."
+
+msgid "No reference individual. Use + in the Sosa-d’Aboville sidebar of an individual’s page."
+msgstr "Keine Bezugsperson. Verwenden Sie + in der Sosa-d’Aboville-Seitenleiste einer Personenseite."
+
+msgid "No reference individual. Use + in the Sosa-d’Aboville sidebar, or search for an individual below."
+msgstr "Keine Bezugsperson. Verwenden Sie + in der Sosa-d’Aboville-Seitenleiste oder suchen Sie unten eine Person."
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Normal: ordinary, numbered family link. Indirect: only under “Indirect links”, dashed. Ignored: link not taken into account."
+msgstr "Normal: gewöhnliche, nummerierte Verwandtschaft. Indirekt: nur unter „Indirekte Verbindungen“, gestrichelt. Ignoriert: Verbindung wird nicht berücksichtigt."
+
+msgid "number"
+msgstr "Nummer"
+
+msgid "Number of branches"
+msgstr "Anzahl der Zweige"
+
+msgid "Numbering recalculated."
+msgstr "Nummerierung neu berechnet."
+
+msgid "Numbers calculated on %s"
+msgstr "Nummern berechnet am %s"
+
+msgid "over %s generations"
+msgstr "über %s Generationen"
+
+msgid "passed on to sons"
+msgstr "an Söhne vererbt"
+
+msgid "Paths"
+msgstr "Pfade"
+
+msgid "portrait"
+msgstr "Porträt"
+
+msgid "Private"
+msgstr "Privat"
+
+msgid "Private record"
+msgstr "Privater Datensatz"
+
+msgid "Recalculate"
+msgstr "Neu berechnen"
+
+msgid "Reference individual"
+msgstr "Bezugsperson"
+
+msgid "reference individual"
+msgstr "Bezugsperson"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Remove this individual from the site list?"
+msgstr "Diese Person aus der Website-Liste entfernen?"
+
+msgid "Replace with this individual"
+msgstr "Durch diese Person ersetzen"
+
+msgid "Rotate 90° clockwise"
+msgstr "Um 90° im Uhrzeigersinn drehen"
+
+msgid "Rotate 90° counter-clockwise"
+msgstr "Um 90° gegen den Uhrzeigersinn drehen"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Save and recalculate all numberings?"
+msgstr "Speichern und alle Nummerierungen neu berechnen?"
+
+msgid "Save as site settings"
+msgstr "Als Website-Einstellungen speichern"
+
+msgid "Scale"
+msgstr "Maßstab"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Shared DNA"
+msgstr "Gemeinsame DNA"
+
+msgid "Shared DNA, theoretical average"
+msgstr "Gemeinsame DNA, theoretischer Mittelwert"
+
+msgid "Show"
+msgstr "Anzeigen"
+
+msgid "Show all"
+msgstr "Alle anzeigen"
+
+msgid "Show the relationship"
+msgstr "Verwandtschaft anzeigen"
+
+msgid "Site settings"
+msgstr "Website-Einstellungen"
+
+msgid "Site settings saved."
+msgstr "Website-Einstellungen gespeichert."
+
+msgid "Sosa and d’Aboville numbering, branches, ancestry and descendancy."
+msgstr "Sosa- und d’Aboville-Nummerierung, Zweige, Vorfahren und Nachkommen."
+
+msgid "Special links"
+msgstr "Besondere Verbindungen"
+
+msgid "Theoretical average share of DNA; the real share varies around this value. Marriages, common descendants, adoptions and individuals without sex: 0 %%."
+msgstr "Theoretischer Mittelwert der gemeinsamen DNA; der tatsächliche Anteil schwankt um diesen Wert. Heiratsverbindungen, gemeinsame Nachkommen, Adoptionen und Personen ohne Geschlecht: 0 %%."
+
+msgid "this individual"
+msgstr "diese Person"
+
+msgid "This individual is the reference individual."
+msgstr "Diese Person ist die Bezugsperson."
+
+msgid "variants allowed"
+msgstr "Varianten erlaubt"
+
+msgid "Visible to visitors — click to hide"
+msgstr "Für Besucher sichtbar — zum Verbergen klicken"
+
+msgid "Years"
+msgstr "Jahre"
+
+msgid "years"
+msgstr "Jahre"
+
+msgid "years per cm"
+msgstr "Jahre pro cm"
+
+msgid "years/cm when horizontal, so that the text fits in the box"
+msgstr "Jahre/cm waagerecht, damit der Text ins Kästchen passt"
+
+msgid "Your settings are kept in this browser."
+msgstr "Ihre Einstellungen werden in diesem Browser gespeichert."
+
+msgid "Zoom in"
+msgstr "Vergrößern"
+
+msgid "Zoom out"
+msgstr "Verkleinern"

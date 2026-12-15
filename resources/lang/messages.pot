@@ -1,0 +1,334 @@
+# Sosa-d'Aboville — translation template: copy to <language>.po and fill in msgstr
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "%s ancestors, %s relatives"
+msgstr ""
+
+msgid "%s shortest shown"
+msgstr ""
+
+msgid "Add a reference individual for this view (up to 5 at a time)"
+msgstr ""
+
+msgid "Add this individual as a reference"
+msgstr ""
+
+msgid "Adoption / foster care"
+msgstr ""
+
+msgid "also %s"
+msgstr ""
+
+msgid "also to daughters"
+msgstr ""
+
+msgid "Ancestors"
+msgstr ""
+
+msgid "and"
+msgstr ""
+
+msgid "auto"
+msgstr ""
+
+msgid "Box height"
+msgstr ""
+
+msgid "by blood"
+msgstr ""
+
+msgid "Calculated data deleted. It will be recalculated when needed."
+msgstr ""
+
+msgid "Choose a reference individual who is linked to this individual."
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Coat of arms"
+msgstr ""
+
+msgid "coat of arms"
+msgstr ""
+
+msgid "Collateral branches"
+msgstr ""
+
+msgid "common ancestor"
+msgstr ""
+
+msgid "common descendant"
+msgstr ""
+
+msgid "Common descendants"
+msgstr ""
+
+msgid "Delete all calculated numbers and the cache of this tree? They will be recalculated when needed."
+msgstr ""
+
+msgid "Delete calculated data"
+msgstr ""
+
+msgid "Descendants"
+msgstr ""
+
+msgid "Direct line"
+msgstr ""
+
+msgid "direct line"
+msgstr ""
+
+msgid "Direct lines"
+msgstr ""
+
+msgid "Drag to move"
+msgstr ""
+
+msgid "exact spelling"
+msgstr ""
+
+msgid "Export as PDF"
+msgstr ""
+
+msgid "Exported on %s"
+msgstr ""
+
+msgid "Fit to window"
+msgstr ""
+
+msgid "Full screen"
+msgstr ""
+
+msgid "generation %s"
+msgstr ""
+
+msgid "Go to the individual’s page"
+msgstr ""
+
+msgid "has:"
+msgstr ""
+
+msgid "Hidden from visitors — click to show"
+msgstr ""
+
+msgid "Ignored"
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid "Indirect"
+msgstr ""
+
+msgid "Indirect link"
+msgstr ""
+
+msgid "indirect link"
+msgstr ""
+
+msgid "Indirect links"
+msgstr ""
+
+msgid "Individual"
+msgstr ""
+
+msgid "Individual of other sex (X)"
+msgstr ""
+
+msgid "Individual of unknown sex (U)"
+msgstr ""
+
+msgid "Kinship web"
+msgstr ""
+
+msgid "Kinship web settings"
+msgstr ""
+
+msgid "lifespan"
+msgstr ""
+
+msgid "Links & S.-d'A."
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+msgid "Main reference"
+msgstr ""
+
+msgid "marriage"
+msgstr ""
+
+msgid "marriage link"
+msgstr ""
+
+msgid "marriage, individual’s side"
+msgstr ""
+
+msgid "marriage, reference side"
+msgstr ""
+
+msgid "Marriages"
+msgstr ""
+
+msgid "My individual"
+msgstr ""
+
+msgid "Names"
+msgstr ""
+
+msgid "No facts recorded."
+msgstr ""
+
+msgid "No link found."
+msgstr ""
+
+msgid "No reference individual."
+msgstr ""
+
+msgid "No reference individual. Use + in the Sosa-d’Aboville sidebar of an individual’s page."
+msgstr ""
+
+msgid "No reference individual. Use + in the Sosa-d’Aboville sidebar, or search for an individual below."
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Normal: ordinary, numbered family link. Indirect: only under “Indirect links”, dashed. Ignored: link not taken into account."
+msgstr ""
+
+msgid "number"
+msgstr ""
+
+msgid "Number of branches"
+msgstr ""
+
+msgid "Numbering recalculated."
+msgstr ""
+
+msgid "Numbers calculated on %s"
+msgstr ""
+
+msgid "over %s generations"
+msgstr ""
+
+msgid "passed on to sons"
+msgstr ""
+
+msgid "Paths"
+msgstr ""
+
+msgid "portrait"
+msgstr ""
+
+msgid "Private"
+msgstr ""
+
+msgid "Private record"
+msgstr ""
+
+msgid "Recalculate"
+msgstr ""
+
+msgid "Reference individual"
+msgstr ""
+
+msgid "reference individual"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Remove this individual from the site list?"
+msgstr ""
+
+msgid "Replace with this individual"
+msgstr ""
+
+msgid "Rotate 90° clockwise"
+msgstr ""
+
+msgid "Rotate 90° counter-clockwise"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save and recalculate all numberings?"
+msgstr ""
+
+msgid "Save as site settings"
+msgstr ""
+
+msgid "Scale"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Shared DNA"
+msgstr ""
+
+msgid "Shared DNA, theoretical average"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "Show all"
+msgstr ""
+
+msgid "Show the relationship"
+msgstr ""
+
+msgid "Site settings"
+msgstr ""
+
+msgid "Site settings saved."
+msgstr ""
+
+msgid "Sosa and d’Aboville numbering, branches, ancestry and descendancy."
+msgstr ""
+
+msgid "Special links"
+msgstr ""
+
+msgid "Theoretical average share of DNA; the real share varies around this value. Marriages, common descendants, adoptions and individuals without sex: 0 %%."
+msgstr ""
+
+msgid "this individual"
+msgstr ""
+
+msgid "This individual is the reference individual."
+msgstr ""
+
+msgid "variants allowed"
+msgstr ""
+
+msgid "Visible to visitors — click to hide"
+msgstr ""
+
+msgid "Years"
+msgstr ""
+
+msgid "years"
+msgstr ""
+
+msgid "years per cm"
+msgstr ""
+
+msgid "years/cm when horizontal, so that the text fits in the box"
+msgstr ""
+
+msgid "Your settings are kept in this browser."
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""

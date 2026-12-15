@@ -1,0 +1,336 @@
+# Sosa-d'Aboville — French / français
+# Source texts: English (src/, resources/views/).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+msgid "%s ancestors, %s relatives"
+msgstr "%s ascendants, %s apparentés"
+
+msgid "%s shortest shown"
+msgstr "%s plus courtes affichées"
+
+msgid "Add a reference individual for this view (up to 5 at a time)"
+msgstr "Ajouter un individu de référence pour cette consultation (5 au plus à la fois)"
+
+msgid "Add this individual as a reference"
+msgstr "Ajouter cet individu comme référence"
+
+msgid "Adoption / foster care"
+msgstr "Adoption / placement"
+
+msgid "also %s"
+msgstr "aussi %s"
+
+msgid "also to daughters"
+msgstr "aussi aux filles"
+
+msgid "Ancestors"
+msgstr "Ascendants"
+
+msgid "and"
+msgstr "et"
+
+msgid "auto"
+msgstr "auto"
+
+msgid "Box height"
+msgstr "Hauteur d’une case"
+
+msgid "by blood"
+msgstr "par le sang"
+
+msgid "Calculated data deleted. It will be recalculated when needed."
+msgstr "Données calculées effacées. Elles seront recalculées au besoin."
+
+msgid "Choose a reference individual who is linked to this individual."
+msgstr "Choisissez un individu de référence qui a un lien avec cette fiche."
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Coat of arms"
+msgstr "Armoiries"
+
+msgid "coat of arms"
+msgstr "armoiries"
+
+msgid "Collateral branches"
+msgstr "Branches collatérales"
+
+msgid "common ancestor"
+msgstr "ancêtre commun"
+
+msgid "common descendant"
+msgstr "descendant commun"
+
+msgid "Common descendants"
+msgstr "Descendants communs"
+
+msgid "Delete all calculated numbers and the cache of this tree? They will be recalculated when needed."
+msgstr "Effacer tous les numéros calculés et le cache de cet arbre ? Ils seront recalculés au besoin."
+
+msgid "Delete calculated data"
+msgstr "Effacer les données calculées"
+
+msgid "Descendants"
+msgstr "Descendants"
+
+msgid "Direct line"
+msgstr "Ligne directe"
+
+msgid "direct line"
+msgstr "ligne directe"
+
+msgid "Direct lines"
+msgstr "Lignes directes"
+
+msgid "Drag to move"
+msgstr "Glisser pour déplacer"
+
+msgid "exact spelling"
+msgstr "orthographe exacte"
+
+msgid "Export as PDF"
+msgstr "Exporter en PDF"
+
+msgid "Exported on %s"
+msgstr "Exporté le %s"
+
+msgid "Fit to window"
+msgstr "Ajuster à la fenêtre"
+
+msgid "Full screen"
+msgstr "Plein écran"
+
+msgid "generation %s"
+msgstr "génération %s"
+
+msgid "Go to the individual’s page"
+msgstr "Aller sur la fiche"
+
+msgid "has:"
+msgstr "a :"
+
+msgid "Hidden from visitors — click to show"
+msgstr "Non visible par le public — cliquer pour rendre visible"
+
+msgid "Ignored"
+msgstr "Ignoré"
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Indirect"
+msgstr "Indirect"
+
+msgid "Indirect link"
+msgstr "Lien indirect"
+
+msgid "indirect link"
+msgstr "lien indirect"
+
+msgid "Indirect links"
+msgstr "Liens indirects"
+
+msgid "Individual"
+msgstr "Individu"
+
+msgid "Individual of other sex (X)"
+msgstr "Fiche de sexe autre"
+
+msgid "Individual of unknown sex (U)"
+msgstr "Fiche de sexe inconnu"
+
+msgid "Kinship web"
+msgstr "Toile"
+
+msgid "Kinship web settings"
+msgstr "Réglages de la Toile"
+
+msgid "lifespan"
+msgstr "durée de vie"
+
+msgid "Links & S.-d'A."
+msgstr "Liens & S.-d'A."
+
+msgid "Loading…"
+msgstr "Chargement…"
+
+msgid "Main reference"
+msgstr "Référence principale"
+
+msgid "marriage"
+msgstr "mariage"
+
+msgid "marriage link"
+msgstr "alliance"
+
+msgid "marriage, individual’s side"
+msgstr "alliance, côté fiche"
+
+msgid "marriage, reference side"
+msgstr "alliance, côté référence"
+
+msgid "Marriages"
+msgstr "Alliances"
+
+msgid "My individual"
+msgstr "Mon individu"
+
+msgid "Names"
+msgstr "Noms"
+
+msgid "No facts recorded."
+msgstr "Aucun fait enregistré."
+
+msgid "No link found."
+msgstr "Aucun lien trouvé."
+
+msgid "No reference individual."
+msgstr "Aucun individu de référence."
+
+msgid "No reference individual. Use + in the Sosa-d’Aboville sidebar of an individual’s page."
+msgstr "Aucun individu de référence. Utilisez + dans le bloc Sosa-d’Aboville d’une fiche."
+
+msgid "No reference individual. Use + in the Sosa-d’Aboville sidebar, or search for an individual below."
+msgstr "Aucun individu de référence. Utilisez + dans le bloc Sosa-d’Aboville, ou cherchez un individu ci-dessous."
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Normal: ordinary, numbered family link. Indirect: only under “Indirect links”, dashed. Ignored: link not taken into account."
+msgstr "Normal : lien de parenté ordinaire, numéroté. Indirect : seulement dans « Liens indirects », en pointillé. Ignoré : lien non pris en compte."
+
+msgid "number"
+msgstr "numéro"
+
+msgid "Number of branches"
+msgstr "Nombre de branches"
+
+msgid "Numbering recalculated."
+msgstr "Numérotation recalculée."
+
+msgid "Numbers calculated on %s"
+msgstr "Numéros calculés le %s"
+
+msgid "over %s generations"
+msgstr "sur %s générations"
+
+msgid "passed on to sons"
+msgstr "transmises aux fils"
+
+msgid "Paths"
+msgstr "Chemins"
+
+msgid "portrait"
+msgstr "portrait"
+
+msgid "Private"
+msgstr "Privé"
+
+msgid "Private record"
+msgstr "Fiche privée"
+
+msgid "Recalculate"
+msgstr "Recalculer"
+
+msgid "Reference individual"
+msgstr "Individu de référence"
+
+msgid "reference individual"
+msgstr "individu de référence"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Remove this individual from the site list?"
+msgstr "Retirer cet individu de la liste du site ?"
+
+msgid "Replace with this individual"
+msgstr "Remplacer par cet individu"
+
+msgid "Rotate 90° clockwise"
+msgstr "Tourner de 90° dans le sens des aiguilles d’une montre"
+
+msgid "Rotate 90° counter-clockwise"
+msgstr "Tourner de 90° dans le sens inverse des aiguilles d’une montre"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Save and recalculate all numberings?"
+msgstr "Enregistrer et recalculer toutes les numérotations ?"
+
+msgid "Save as site settings"
+msgstr "Enregistrer comme réglages du site"
+
+msgid "Scale"
+msgstr "Échelle"
+
+msgid "Settings"
+msgstr "Réglages"
+
+msgid "Shared DNA"
+msgstr "ADN commun"
+
+msgid "Shared DNA, theoretical average"
+msgstr "ADN commun, moyenne théorique"
+
+msgid "Show"
+msgstr "Afficher"
+
+msgid "Show all"
+msgstr "Tout afficher"
+
+msgid "Show the relationship"
+msgstr "Voir la parenté"
+
+msgid "Site settings"
+msgstr "Réglages du site"
+
+msgid "Site settings saved."
+msgstr "Réglages du site enregistrés."
+
+msgid "Sosa and d’Aboville numbering, branches, ancestry and descendancy."
+msgstr "Numérotation Sosa et d’Aboville, branches, ascendance et descendance."
+
+msgid "Special links"
+msgstr "Liens spéciaux"
+
+msgid "Theoretical average share of DNA; the real share varies around this value. Marriages, common descendants, adoptions and individuals without sex: 0 %%."
+msgstr "Part d’ADN partagée en moyenne théorique ; la part réelle varie autour de cette valeur. Alliances, descendants communs, adoptions et fiches sans sexe : 0 %%."
+
+msgid "this individual"
+msgstr "cette fiche"
+
+msgid "This individual is the reference individual."
+msgstr "Cet individu est l’individu de référence."
+
+msgid "variants allowed"
+msgstr "variantes admises"
+
+msgid "Visible to visitors — click to hide"
+msgstr "Visible par le public — cliquer pour masquer"
+
+msgid "Years"
+msgstr "Années"
+
+msgid "years"
+msgstr "ans"
+
+msgid "years per cm"
+msgstr "ans par cm"
+
+msgid "years/cm when horizontal, so that the text fits in the box"
+msgstr "ans/cm à l’horizontale, pour que le texte tienne dans la case"
+
+msgid "Your settings are kept in this browser."
+msgstr "Vos réglages sont gardés dans ce navigateur."
+
+msgid "Zoom in"
+msgstr "Agrandir"
+
+msgid "Zoom out"
+msgstr "Réduire"

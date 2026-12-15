@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+use AbovilleSosa\AbovilleSosaModule;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * Onglet « Liens & S.-d'A. » de la fiche individu : une seule Toile, plusieurs références possibles.
+ *
+ * @var AbovilleSosaModule             $module
+ * @var \Fisharebest\Webtrees\Tree     $tree
+ * @var Individual                     $individual
+ * @var array<int,array<string,mixed>> $sets    références et chemins
+ * @var array<string,mixed>            $shared
+ */
+
+$t      = static fn (string $s, string ...$a): string => I18N::translate($s, ...$a);
+$search = view('components/select-individual', [
+    'name'       => 'sa-search',
+    'id'         => 'sa-search-' . $individual->xref(),
+    'tree'       => $tree,
+    'individual' => null,
+    'required'   => false,
+]);
+?>
+
+<div class="wt-sosa-toile p-2">
+    <?= view($module->name() . '::toile-lib') ?>
+
+    <?php if ($sets === []) : ?>
+        <p class="text-muted mb-2"><?= $t('No reference individual. Use + in the Sosa-d’Aboville sidebar, or search for an individual below.') ?></p>
+    <?php endif ?>
+
+    <?= view($module->name() . '::toile', ['sets' => $sets, 'shared' => $shared, 'search' => $search]) ?>
+</div>
+
+<script>
+(function () {
+    var root = document.querySelector('.wt-sosa-toile');
+    if (!root) { return; }
+
+    var openTab = function () {
+        var pane = root.closest('.tab-pane');
+        if (pane && pane.id && !pane.classList.contains('active')) {
+            var link = document.querySelector('[href="#' + pane.id + '"],[data-bs-target="#' + pane.id + '"]');
+            if (link) { link.click(); }
+        }
+    };
+
+    // Appelé depuis le bloc latéral : ouvrir l'onglet et montrer le chemin
+    window.saShowBranch = function (k, key, label) {
+        openTab();
+        setTimeout(function () {
+            var el = root.querySelector('.sa-toile'), toile = el ? el.saToile : null;
+            if (toile && toile.show(parseInt(k, 10), key, label)) {
+                root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 200);
+    };
+
+    // Adresse …#sa-ref=I123 (lien depuis un autre module, p. ex. Scripts4Webtrees) :
+    // ouvrir l'onglet avec cet individu comme seule référence affichée
+    var m = /(?:^#|[#&])sa-ref=([A-Za-z0-9:_.-]{1,20})(?:&|$)/.exec(window.location.hash || '');
+    if (m) {
+        openTab();
+        setTimeout(function () {
+            var el = root.querySelector('.sa-toile'), toile = el ? el.saToile : null;
+            if (toile) {
+                toile.addRef(m[1], true, function () { root.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+            }
+        }, 200);
+    }
+})();
+</script>

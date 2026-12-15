@@ -1,0 +1,478 @@
+<?php
+
+declare(strict_types=1);
+
+use AbovilleSosa\AbovilleSosaModule;
+use AbovilleSosa\Numbering;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
+
+/**
+ * @var AbovilleSosaModule                          $module
+ * @var \Fisharebest\Webtrees\Tree                  $tree
+ * @var Individual                                  $individual
+ * @var array<int,array<string,mixed>>              $entries
+ * @var string                                      $role      manager|member|visitor
+ * @var string|null                                 $add_sign  + / ⇄ / null
+ * @var array<int,string>                           $personal
+ * @var array<int,array{x:string,p:bool}>           $site_list
+ * @var array<string,string>                        $treat
+ * @var array{anc:int,anc_gen:int,desc:int,desc_gen:int} $stats
+ * @var int|null                                    $calculated
+ */
+
+$t      = static fn (string $s, string ...$a): string => I18N::translate($s, ...$a);
+$action = static fn (string $name): string => route('module', ['module' => $module->name(), 'action' => $name, 'tree' => $tree->name()]);
+$person = static fn (string $xref): ?Individual => Registry::individualFactory()->make($xref, $tree);
+$label  = static fn (string $xref): string => trim(AbovilleSosaModule::plainName($person($xref), $xref) . ' ' . AbovilleSosaModule::lifespan($person($xref)));
+
+// Lien vers la fiche, nom + années en info-bulle
+$link = static function (string $xref, string $text, string $class = '') use ($person, $label): string {
+    $i = $person($xref);
+    if (!$i instanceof Individual) {
+        return '<span title="' . e($label($xref)) . '">' . e($text) . '</span>';
+    }
+
+    return '<a href="' . e($i->url()) . '" title="' . e($label($xref)) . '" class="' . $class . '">' . e($text) . '</a>';
+};
+
+// Nom (lien vers la fiche) + années
+$who = static function (string $xref) use ($person, $link): string {
+    $i = $person($xref);
+
+    return $link($xref, AbovilleSosaModule::plainName($i, $xref)) . ' <span class="text-muted small">' . e(AbovilleSosaModule::lifespan($i)) . '</span>';
+};
+
+// Numéro dont chaque chiffre mène à l'individu intermédiaire
+$number = static function (string $num, array $path) use ($link): string {
+    if ($num === '') {
+        return '';
+    }
+    if (!str_contains($num, '-')) {
+        $chain = [$num];
+        while (end($chain) !== '1' && end($chain) !== '0') {
+            $chain[] = Numbering::half(end($chain));
+        }
+        // $chain : numéro de la fiche d'abord, jusqu'à 1 ; $path : cujus … fiche
+        if (count($chain) !== count($path)) {
+            return '<strong>' . e($num) . '</strong>';
+        }
+        $path = array_reverse($path);
+        $out  = [];
+        foreach ($chain as $k => $n) {
+            $out[] = $link($path[$k], $n, $k === 0 ? 'fw-bold' : '');
+        }
+
+        return implode('<span class="text-muted"> › </span>', $out);
+    }
+
+    [$base, $suffix] = explode('-', $num, 2);
+    $parts = explode('.', $suffix);
+    $nodes = array_slice($path, -(count($parts) + 1));
+    if (count($nodes) !== count($parts) + 1) {
+        return '<strong>' . e($num) . '</strong>';
+    }
+    $out = $link($nodes[0], $base) . '<span class="text-muted">-</span>';
+    foreach ($parts as $k => $p) {
+        $out .= ($k > 0 ? '<span class="text-muted">.</span>' : '') . $link($nodes[$k + 1], $p);
+    }
+
+    return '<strong>' . $out . '</strong>';
+};
+
+$dec = preg_match('/1(\D)5/u', I18N::number(1.5, 1), $mDec) ? $mDec[1] : '.';
+$pct = static function (float $v) use ($dec): string {
+    if ($v <= 0) {
+        return '0 %';
+    }
+    $x = $v * 100;
+    if ($x < 0.01) {
+        return '< 0' . $dec . '01 %';
+    }
+    $s = $x >= 10 ? number_format($x, 1, $dec, '') : ($x >= 1 ? number_format($x, 2, $dec, '') : rtrim(number_format($x, 3, $dec, ''), '0'));
+
+    return (str_contains($s, $dec) ? rtrim(rtrim($s, '0'), $dec) : $s) . ' %';
+};
+
+$count = static fn (float $n): string => $n < 1e9 ? I18N::number((int) $n) : Numbering::formatCount($n);
+
+$groupNames = [
+    'dir' => $t('Direct lines'),
+    'col' => $t('Collateral branches'),
+    'des' => $t('Common descendants'),
+    'ind' => $t('Indirect links'),
+    'all' => $t('Marriages'),
+];
+
+// Nombre de chemins par groupe (alliances et descendants communs : nombre trouvé, « + » si limité)
+$counts = static function (array $entry) use ($count): array {
+    $row = $entry['row'];
+    $out = [];
+    foreach (['dir', 'col', 'ind'] as $g) {
+        $n       = $entry['direct'] && $g !== 'dir' ? 0.0 : (float) ($row[$g] ?? 0);
+        $out[$g] = [$n, $count($n)];
+    }
+    foreach (['des', 'all'] as $g) {
+        $n       = count($entry['groups'][$g]['list'] ?? []);
+        $out[$g] = [(float) $n, I18N::number($n) . (($entry['groups'][$g]['more'] ?? false) ? '+' : '')];
+    }
+
+    return $out;
+};
+
+$hidden = static fn (string $name, string $value): string => '<input type="hidden" name="' . e($name) . '" value="' . e($value) . '">';
+$back   = $hidden('back', $individual->xref());
+$btn    = 'btn btn-link btn-sm p-0 border-0 text-decoration-none';
+
+// qui peut retirer / déplacer quoi
+$canEdit  = static fn (array $entry): bool => $entry['src'] === 'site' ? $role === 'manager' : $role !== 'manager';
+$nbSort   = ['site' => 0, 'me' => 0];
+foreach ($entries as $entry) {
+    if ($canEdit($entry)) {
+        $nbSort[$entry['src']]++;
+    }
+}
+$inList = in_array($individual->xref(), array_column($entries, 'xref'), true);
+?>
+
+<div class="wt-sosa-aboville" id="wt-sosa-aboville"
+     data-role="<?= e($role) ?>" data-self="<?= e($individual->xref()) ?>" data-max="<?= $role === 'member' ? 3 : 1 ?>"
+     data-remove="<?= e($action('Remove')) ?>" data-reorder="<?= e($action('Reorder')) ?>" data-public="<?= e($action('Public')) ?>"
+     data-confirm="<?= e($t('Remove this individual from the site list?')) ?>"
+     data-pub-on="<?= e($t('Visible to visitors — click to hide')) ?>" data-pub-off="<?= e($t('Hidden from visitors — click to show')) ?>">
+    <span hidden><?= csrf_field() ?></span>
+    <style>
+        .wt-sosa-aboville summary { cursor: pointer; }
+        .wt-sosa-aboville details > summary { list-style-position: outside; }
+        .wt-sosa-aboville .sa-scroll { max-height: 13em; overflow-y: auto; }
+        .wt-sosa-aboville .sa-path { padding-left: 1.4em; margin: .2em 0 .4em; }
+        .wt-sosa-aboville .sa-dash { color: #999; letter-spacing: -1px; }
+        .wt-sosa-aboville .sa-handle { cursor: grab; touch-action: none; user-select: none; padding: 0 .25em 0 0; color: #888; }
+        .wt-sosa-aboville .sa-off { opacity: .3; }
+        .wt-sosa-aboville .sa-dragging { opacity: .5; }
+        .wt-sosa-aboville .sa-sum { display: inline-flex; align-items: flex-start; width: calc(100% - 1.3em); vertical-align: top; }
+        .wt-sosa-aboville .sa-flat .sa-sum { width: 100%; padding-left: 1.3em; }
+        .wt-sosa-aboville .sa-num { font-size: 1.05em; }
+        .wt-sosa-aboville .sa-tools { white-space: nowrap; margin-left: .3em; }
+        .wt-sosa-aboville .sa-tools button { line-height: 1.2; }
+        .wt-sosa-aboville .sa-busy { opacity: .4; pointer-events: none; }
+    </style>
+
+    <p class="small text-muted mb-2 sa-empty" <?= $entries === [] ? '' : 'hidden' ?>><?= $t('No reference individual.') ?></p>
+    <ul class="list-unstyled mb-0 sa-list">
+        <?php foreach ($entries as $ek => $entry) : ?>
+            <?php
+            $row      = $entry['row'];
+            $ec       = $counts($entry);
+            $total    = array_sum(array_column($ec, 0));
+            $related  = $total > 0;
+            $edit     = $canEdit($entry);
+            $more     = $entry['groups']['all']['more'] || ($entry['groups']['des']['more'] ?? false);
+            $flat     = !$entry['self'] && !$related;
+            // ligne de l'individu de référence (nom, outils, numéro, badge)
+            ob_start();
+            ?>
+            <span class="sa-sum">
+                <span class="flex-grow-1">
+                    <?php if ($edit && $nbSort[$entry['src']] > 1) : ?><span class="sa-handle" title="<?= $t('Drag to move') ?>">⋮⋮</span><?php endif ?>
+                    <?= $who($entry['xref']) ?>
+                    <?php if ($entry['principal']) : ?><span title="<?= $t('Main reference') ?>">★</span><?php endif ?>
+                    <?php if ($entry['src'] === 'me') : ?><span title="<?= $t('My individual') ?>">👤</span><?php endif ?>
+                    <span class="d-block sa-num">
+                        <?php if ($entry['self']) : ?>
+                            <strong>1</strong>
+                        <?php elseif ($row !== null && $row['num'] !== '') : ?>
+                            <?= $number($row['num'], $row['path']) ?>
+                        <?php else : ?>
+                            <span class="text-muted">—</span>
+                        <?php endif ?>
+                    </span>
+                </span>
+                <?php if (!$entry['self']) : ?>
+                    <span class="badge <?= $related ? 'bg-secondary' : 'bg-light text-muted' ?> ms-1" title="<?= $t('Number of branches') ?>">
+                        <?= e($count((float) $total) . ($more ? '+' : '')) ?><?php if ($entry['dna'] > 0) : ?> <span class="fw-normal" title="<?= $t('Shared DNA, theoretical average') ?>">(<?= e($pct($entry['dna'])) ?>)</span><?php endif ?>
+                    </span>
+                <?php endif ?>
+                <?php if ($edit) : ?>
+                    <span class="sa-tools">
+                        <?php if ($entry['src'] === 'site') : ?>
+                            <button type="button" class="<?= $btn ?> sa-pub <?= $entry['public'] ? '' : 'sa-off' ?>"
+                                    title="<?= $entry['public'] ? $t('Visible to visitors — click to hide') : $t('Hidden from visitors — click to show') ?>">👪</button>
+                        <?php endif ?>
+                        <button type="button" class="<?= $btn ?> text-danger sa-rm" title="<?= $t('Remove') ?>" aria-label="<?= $t('Remove') ?>">&times;</button>
+                    </span>
+                <?php endif ?>
+            </span>
+            <?php $line = ob_get_clean(); ?>
+
+            <li class="sa-item py-1 <?= $flat ? 'sa-flat' : 'border-bottom' ?>" data-xref="<?= e($entry['xref']) ?>" data-src="<?= e($entry['src']) ?>" data-edit="<?= $edit ? '1' : '0' ?>">
+                <?php if ($flat) : ?>
+                    <div class="small"><?= $line ?></div>
+                <?php else : ?>
+                <details>
+                    <summary class="small"><?= $line ?></summary>
+
+                    <div class="small ps-3 pt-1">
+                        <?php if ($entry['self']) : ?>
+                            <em><?= $t('This individual is the reference individual.') ?></em>
+                            <?php if ($entry['reg'] !== null) : ?>
+                                <div class="text-muted"><?= $t('%s ancestors, %s relatives', I18N::number((int) $entry['reg']['na']), I18N::number((int) $entry['reg']['nr'])) ?></div>
+                            <?php endif ?>
+                        <?php else : ?>
+                            <?php if ($row !== null && $row['num'] !== '' && !str_contains($row['num'], '-')) : ?>
+                                <div class="text-muted"><?= $t('generation %s', I18N::number(Numbering::sosaGeneration($row['num']))) ?></div>
+                            <?php endif ?>
+                            <?php if ($row !== null && $row['alt'] !== []) : ?>
+                                <div class="text-muted"><?= $t('also %s', e(implode(', ', $row['alt']))) ?></div>
+                            <?php endif ?>
+
+                            <?php foreach (['dir', 'col', 'des', 'all', 'ind'] as $g) : ?>
+                                <?php if ($ec[$g][0] <= 0) { continue; } ?>
+                                <?php $listed = array_slice($entry['groups'][$g]['list'], 0, 20); ?>
+                                <details class="mt-1">
+                                    <summary><?= e($groupNames[$g]) ?> <span class="badge bg-secondary"><?= e($ec[$g][1]) ?></span></summary>
+                                    <div class="<?= count($listed) > 5 ? 'sa-scroll border rounded px-1' : '' ?>">
+                                        <?php foreach ($listed as $b) : ?>
+                                            <?php
+                                            $path = $b['path'];
+                                            if ($g === 'all') {
+                                                [$ca, $cb] = $b['couple'] + ['', ''];
+                                                $name   = AbovilleSosaModule::plainName($person($ca), $ca) . ' ∞ ' . AbovilleSosaModule::plainName($person($cb), $cb);
+                                                $target = $entry['xref'];
+                                                $hint   = '∞ ' . $b['len'];
+                                                $bold   = '';
+                                            } elseif ($g === 'des') {
+                                                $target = $entry['xref'];
+                                                $name   = AbovilleSosaModule::plainName($person($b['bottom']), $b['bottom']);
+                                                $hint   = '↓' . $b['down'] . ' ↑' . $b['up'];
+                                                $bold   = $b['bottom'];
+                                            } else {
+                                                $direct = $b['up'] === 0 || $b['down'] === 0;
+                                                $target = $direct ? $entry['xref'] : $b['top'];
+                                                $name   = $direct ? $t('Direct line') : AbovilleSosaModule::plainName($person($b['top']), $b['top']);
+                                                $hint   = '↑' . $b['up'] . ' ↓' . $b['down'];
+                                                $bold   = $direct ? '' : $b['top'];
+                                            }
+                                            $ti  = $person($target);
+                                            $url = $ti instanceof Individual ? $module->relationshipUrl($individual, $ti) : null;
+                                            ?>
+                                            <details class="sa-branch" data-sa-ref="<?= $ek ?>" data-sa-key="<?= e($b['key']) ?>" data-sa-label="<?= e($name) ?>"
+                                                     title="<?= e(implode(' › ', array_map($label, $path))) ?>">
+                                                <summary>
+                                                    <?php if ($url !== null) : ?>
+                                                        <a href="<?= e($url) ?>" title="<?= $t('Show the relationship') ?>"><?= e($name) ?></a>
+                                                    <?php else : ?>
+                                                        <?= e($name) ?>
+                                                    <?php endif ?>
+                                                    <span class="text-muted"><?= e($hint) ?></span>
+                                                    <?php if ($b['dna'] > 0) : ?><span class="text-muted">(<?= e($pct($b['dna'])) ?>)</span><?php endif ?>
+                                                </summary>
+                                                <ol class="sa-path" start="0">
+                                                    <?php foreach ($path as $k => $x) : ?>
+                                                        <li class="<?= $x === $bold ? 'fw-bold' : '' ?>">
+                                                            <?php if ($k > 0 && ($b['dirs'][$k - 1] ?? '') === 'm') : ?><span class="text-muted" title="<?= $t('marriage') ?>">∞</span><?php endif ?>
+                                                            <?php if ($k > 0 && ($b['cls'][$k - 1] ?? 0) === 1) : ?><span class="sa-dash" title="<?= $t('Indirect link') ?>">┄┄</span><?php endif ?>
+                                                            <?= $who($x) ?>
+                                                        </li>
+                                                    <?php endforeach ?>
+                                                </ol>
+                                            </details>
+                                        <?php endforeach ?>
+                                        <?php if (count($listed) < $ec[$g][0] || $entry['groups'][$g]['more']) : ?>
+                                            <div class="text-muted fst-italic"><?= $t('%s shortest shown', I18N::number(count($listed))) ?></div>
+                                        <?php endif ?>
+                                    </div>
+                                </details>
+                            <?php endforeach ?>
+                        <?php endif ?>
+                    </div>
+                </details>
+                <?php endif ?>
+            </li>
+        <?php endforeach ?>
+    </ul>
+
+    <hr class="my-2">
+
+    <div class="small">
+        <div class="fw-bold mb-1"><?= e(AbovilleSosaModule::plainName($individual)) ?> <?= $t('has:') ?></div>
+        <div><?= $t('Ancestors') ?> : <strong><?= I18N::number($stats['anc']) ?></strong><?php if ($stats['anc'] > 0) : ?>, <?= $t('over %s generations', I18N::number($stats['anc_gen'])) ?><?php endif ?></div>
+        <div><?= $t('Descendants') ?> : <strong><?= I18N::number($stats['desc']) ?></strong><?php if ($stats['desc'] > 0) : ?>, <?= $t('over %s generations', I18N::number($stats['desc_gen'])) ?><?php endif ?></div>
+    </div>
+
+    <div class="d-flex align-items-center mt-2">
+        <span class="flex-grow-1 text-muted" style="font-size:.72em">
+            <?php if ($calculated !== null) : ?><?= $t('Numbers calculated on %s', e(date('d.m.Y H:i', $calculated))) ?><?php endif ?>
+        </span>
+        <?php if ($role === 'manager') : ?>
+            <button type="button" class="<?= $btn ?> ms-2 sa-gear" title="<?= $t('Settings') ?>" aria-label="<?= $t('Settings') ?>">⚙</button>
+            <form method="post" action="<?= e($action('Refresh')) ?>" class="d-inline">
+                <?= csrf_field() ?><?= $back ?>
+                <button type="submit" class="<?= $btn ?> ms-2" title="<?= $t('Recalculate') ?>" aria-label="<?= $t('Recalculate') ?>">↻</button>
+            </form>
+        <?php endif ?>
+        <?php if ($individual->canShow()) : ?>
+            <form method="post" action="<?= e($action('Add')) ?>" class="d-inline sa-add" <?= $add_sign === null ? 'hidden' : '' ?>>
+                <?= csrf_field() ?><?= $back ?><?= $hidden('xref', $individual->xref()) ?>
+                <button type="submit" class="<?= $btn ?> ms-2 fs-5 lh-1"
+                        data-plus="<?= $t('Add this individual as a reference') ?>" data-swap="<?= $t('Replace with this individual') ?>"
+                        title="<?= ($add_sign ?? '+') === '+' ? $t('Add this individual as a reference') : $t('Replace with this individual') ?>"><?= e($add_sign ?? '+') ?></button>
+            </form>
+        <?php endif ?>
+    </div>
+
+    <?php if ($role === 'manager') : ?>
+        <div class="sa-settings border rounded p-2 mt-2 small" hidden>
+            <div class="fw-bold"><?= $t('Special links') ?></div>
+            <form method="post" action="<?= e($action('Treat')) ?>"
+                  onsubmit="return confirm(<?= e(json_encode($t('Save and recalculate all numberings?'))) ?>);">
+                <?= csrf_field() ?><?= $back ?>
+                <?php foreach (['a' => $t('Adoption / foster care'), 'u' => $t('Individual of unknown sex (U)'), 'x' => $t('Individual of other sex (X)')] as $k => $lab) : ?>
+                    <div class="d-flex align-items-center mb-1">
+                        <label class="flex-grow-1" for="sa-treat-<?= $k ?>"><?= e($lab) ?></label>
+                        <select class="form-select form-select-sm w-auto" name="<?= $k ?>" id="sa-treat-<?= $k ?>">
+                            <?php foreach (['n' => $t('Normal'), 'i' => $t('Indirect'), 'x' => $t('Ignored')] as $v => $vl) : ?>
+                                <option value="<?= $v ?>" <?= ($treat[$k] ?? 'i') === $v ? 'selected' : '' ?>><?= e($vl) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    </div>
+                <?php endforeach ?>
+                <div class="text-muted mb-1" style="font-size:.85em"><?= $t('Normal: ordinary, numbered family link. Indirect: only under “Indirect links”, dashed. Ignored: link not taken into account.') ?></div>
+                <button type="submit" class="btn btn-sm btn-outline-primary"><?= $t('Save') ?></button>
+            </form>
+            <form method="post" action="<?= e($action('Purge')) ?>" class="mt-2"
+                  onsubmit="return confirm(<?= e(json_encode($t('Delete all calculated numbers and the cache of this tree? They will be recalculated when needed.'))) ?>);">
+                <?= csrf_field() ?><?= $back ?>
+                <button type="submit" class="btn btn-sm btn-outline-danger"><?= $t('Delete calculated data') ?></button>
+            </form>
+        </div>
+    <?php endif ?>
+</div>
+
+<script>
+(function () {
+    var root = document.getElementById('wt-sosa-aboville');
+    if (!root) { return; }
+    var list = root.querySelector('.sa-list');
+    var csrf = (root.querySelector('input[name="_csrf"]') || {}).value || '';
+
+    // Bloc ouvert automatiquement
+    var col = root.closest('.collapse');
+    var btn = null;
+    if (col && col.id) {
+        btn = document.querySelector('[data-bs-target="#' + col.id + '"],[href="#' + col.id + '"],[aria-controls="' + col.id + '"]');
+        col.classList.add('show');
+    }
+    if (!btn) {
+        var card = root.closest('.card, .accordion-item');
+        btn = card ? card.querySelector('[data-bs-toggle="collapse"]') : null;
+    }
+    if (btn) {
+        btn.classList.remove('collapsed');
+        btn.setAttribute('aria-expanded', 'true');
+    }
+
+    // Envoi sans rechargement de la page
+    var post = function (url, fields) {
+        var body = new FormData();
+        body.append('_csrf', csrf);
+        body.append('ajax', '1');
+        body.append('back', root.getAttribute('data-self'));
+        Object.keys(fields).forEach(function (k) { body.append(k, fields[k]); });
+        return fetch(url, { method: 'POST', body: body, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); });
+    };
+
+    // Bouton + / ⇄ selon la place restante
+    var updateAdd = function () {
+        var form = root.querySelector('.sa-add');
+        if (!form) { return; }
+        var me = list.querySelectorAll('.sa-item[data-src="me"]').length;
+        var inList = !!list.querySelector('.sa-item[data-xref="' + root.getAttribute('data-self') + '"]');
+        var role = root.getAttribute('data-role'), b = form.querySelector('button');
+        var sign = role === 'manager' || me < parseInt(root.getAttribute('data-max'), 10) ? '+' : '⇄';
+        b.textContent = sign;
+        b.title = b.getAttribute(sign === '+' ? 'data-plus' : 'data-swap');
+        form.hidden = inList;
+        root.querySelector('.sa-empty').hidden = list.querySelector('.sa-item') !== null;
+        ['me', 'site'].forEach(function (src) {
+            var items = list.querySelectorAll('.sa-item[data-src="' + src + '"][data-edit="1"] .sa-handle');
+            items.forEach(function (h) { h.hidden = items.length < 2; });
+        });
+    };
+
+    // Les outils d'une ligne ne déroulent pas le détail
+    list.addEventListener('click', function (ev) {
+        var tool = ev.target.closest('.sa-tools button, .sa-handle');
+        if (!tool) { return; }
+        ev.preventDefault();
+        ev.stopPropagation();
+        var li = tool.closest('.sa-item'), x = li.getAttribute('data-xref'), src = li.getAttribute('data-src');
+
+        if (tool.classList.contains('sa-rm')) {
+            if (src === 'site' && !window.confirm(root.getAttribute('data-confirm'))) { return; }
+            li.classList.add('sa-busy');
+            post(root.getAttribute('data-remove'), { xref: x, list: src })
+                .then(function () { li.remove(); updateAdd(); })
+                .catch(function () { li.classList.remove('sa-busy'); });
+        } else if (tool.classList.contains('sa-pub')) {
+            tool.classList.add('sa-busy');
+            post(root.getAttribute('data-public'), { xref: x })
+                .then(function (r) {
+                    tool.classList.toggle('sa-off', !r.public);
+                    tool.title = root.getAttribute(r.public ? 'data-pub-on' : 'data-pub-off');
+                })
+                .finally(function () { tool.classList.remove('sa-busy'); });
+        }
+    }, true);
+
+    // Clic sur une branche : la montrer dans l'onglet Toile
+    root.querySelectorAll('.sa-branch > summary').forEach(function (sum) {
+        sum.addEventListener('click', function (ev) {
+            if (ev.target.closest('a')) { return; } // le nom mène à la page de parenté
+            var d = sum.parentNode;
+            if (typeof window.saShowBranch === 'function' && !d.open) {
+                window.saShowBranch(d.getAttribute('data-sa-ref'), d.getAttribute('data-sa-key'), d.getAttribute('data-sa-label'));
+            }
+        });
+    });
+
+    // Roue dentée (administrateur) : liens spéciaux
+    var gear = root.querySelector('.sa-gear'), panel = root.querySelector('.sa-settings');
+    if (gear && panel) { gear.addEventListener('click', function () { panel.hidden = !panel.hidden; }); }
+
+    // Glisser-déposer dans le bloc (souris et doigt), sans rechargement
+    var drag = null, start = '';
+    var order = function (src) {
+        return Array.prototype.map.call(list.querySelectorAll('.sa-item[data-src="' + src + '"][data-edit="1"]'), function (li) { return li.getAttribute('data-xref'); }).join(',');
+    };
+    list.addEventListener('pointerdown', function (ev) {
+        var h = ev.target.closest('.sa-handle');
+        if (!h) { return; }
+        drag = h.closest('.sa-item');
+        start = order(drag.getAttribute('data-src'));
+        drag.classList.add('sa-dragging');
+        list.setPointerCapture(ev.pointerId);
+        ev.preventDefault();
+    });
+    list.addEventListener('pointermove', function (ev) {
+        if (!drag) { return; }
+        var el = document.elementFromPoint(ev.clientX, ev.clientY);
+        var li = el ? el.closest('.sa-item') : null;
+        if (!li || li === drag || li.parentNode !== list || li.getAttribute('data-src') !== drag.getAttribute('data-src') || li.getAttribute('data-edit') !== '1') { return; }
+        var r = li.getBoundingClientRect();
+        list.insertBefore(drag, ev.clientY < r.top + r.height / 2 ? li : li.nextSibling);
+    });
+    var end = function () {
+        if (!drag) { return; }
+        var src = drag.getAttribute('data-src');
+        drag.classList.remove('sa-dragging');
+        drag = null;
+        var now = order(src);
+        if (now !== start) { post(root.getAttribute('data-reorder'), { list: src, order: now }).catch(function () { /* ordre non enregistré */ }); }
+    };
+    list.addEventListener('pointerup', end);
+    list.addEventListener('pointercancel', end);
+})();
+</script>
