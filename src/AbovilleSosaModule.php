@@ -93,7 +93,7 @@ class AbovilleSosaModule extends AbstractModule implements ModuleCustomInterface
 
     public function customModuleVersion(): string
     {
-        return '7.1.0';
+        return '7.2.0';
     }
 
     public function resourcesFolder(): string
@@ -689,7 +689,7 @@ class AbovilleSosaModule extends AbstractModule implements ModuleCustomInterface
     /**
      * Réglages de la Toile validés : hauteur de case (ans), durée de vie, années min/max,
      * années par cm, image (p portrait / a armoiries), transmission (m pères / f aussi les filles),
-     * noms (e exacts / v variantes), rotation (0, 90, 180, 270).
+     * noms (e exacts / v variantes), rotation (0, 90, 180, 270), format du PDF (auto, A0P … A4L).
      *
      * @param array<string,mixed> $d
      *
@@ -709,6 +709,7 @@ class AbovilleSosaModule extends AbstractModule implements ModuleCustomInterface
             'at'   => ($d['at'] ?? 'm') === 'f' ? 'f' : 'm',
             'an'   => ($d['an'] ?? 'e') === 'v' ? 'v' : 'e',
             'rot'  => in_array((int) ($d['rot'] ?? 0), [0, 90, 180, 270], true) ? (int) ($d['rot'] ?? 0) : 0,
+            'pdf'  => preg_match('/^A[0-4][PL]$/', (string) ($d['pdf'] ?? '')) ? (string) $d['pdf'] : 'auto',
         ];
     }
 

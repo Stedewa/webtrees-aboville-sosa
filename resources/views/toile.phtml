@@ -44,6 +44,13 @@ $labels = [
     'dec'      => preg_match('/1(\D)5/u', I18N::number(1.5, 1), $m) ? $m[1] : '.',
     'eff'      => $t('years/cm when horizontal, so that the text fits in the box'),
     'perCm'    => $t('years per cm'),
+    'tooSmall' => $t('The %s format is too small: the kinship web is reduced to %s (1 cm = %s years instead of %s).', '%s', '%s', '%s', '%s'),
+    'bigger'   => $t('The %s format would be large enough for the true scale.', '%s'),
+    'noneBig'  => $t('Even A0 is too small for the true scale.'),
+    'anyway'   => $t('Download anyway'),
+    'cancel'   => $t('Cancel'),
+    'fmtP'     => $t('%s portrait format', '%s'),
+    'fmtL'     => $t('%s landscape format', '%s'),
 ];
 ?>
 
@@ -87,6 +94,14 @@ $labels = [
                 <select data-k="at"><option value="m"><?= $t('passed on to sons') ?></option><option value="f"><?= $t('also to daughters') ?></option></select></div>
             <div class="sa-row"><label><?= $t('Names') ?></label>
                 <select data-k="an"><option value="e"><?= $t('exact spelling') ?></option><option value="v"><?= $t('variants allowed') ?></option></select></div>
+            <div class="sa-row"><label><?= $t('PDF format') ?></label>
+                <select data-k="pdf">
+                    <option value="auto"><?= $t('Automatic (true scale)') ?></option>
+                    <?php foreach (['A0', 'A1', 'A2', 'A3', 'A4'] as $a) : ?>
+                        <option value="<?= $a ?>P"><?= $t('%s portrait format', $a) ?></option>
+                        <option value="<?= $a ?>L"><?= $t('%s landscape format', $a) ?></option>
+                    <?php endforeach ?>
+                </select></div>
             <div class="text-muted sa-hint"><?= $t('Your settings are kept in this browser.') ?></div>
             <div class="mt-1">
                 <button type="button" class="btn btn-sm btn-outline-secondary sa-reset"><?= $t('Site settings') ?></button>
@@ -95,6 +110,7 @@ $labels = [
         </div>
 
         <div class="sa-pop" hidden></div>
+        <div class="sa-pdfwarn" hidden></div>
     </div>
 
     <div class="sa-paths"></div>

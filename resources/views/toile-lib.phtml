@@ -103,6 +103,7 @@ declare(strict_types=1);
     .sa-toile .sa-pop { position: absolute; z-index: 3; width: 320px; max-height: 60%; overflow: auto; background: var(--bs-body-bg, #fff); border: 1px solid var(--bs-border-color, #ccc); border-radius: .5rem; box-shadow: 0 .4rem 1.2rem rgba(0, 0, 0, .18); padding: .5rem .7rem; font-size: .85rem; cursor: auto; user-select: text; }
     .sa-toile .sa-pop-x { float: right; border: 0; background: none; font-size: 1.1rem; line-height: 1; cursor: pointer; }
     .sa-toile .sa-pop th { font-weight: 600; color: #555; }
+    .sa-toile .sa-pdfwarn { position: absolute; z-index: 5; right: .4rem; top: 2.6rem; width: 340px; background: var(--bs-body-bg, #fff); border: 1px solid #f0ad4e; border-left-width: 4px; border-radius: .5rem; box-shadow: 0 .4rem 1.2rem rgba(0, 0, 0, .18); padding: .6rem .8rem; font-size: .85rem; cursor: auto; }
 
     .sa-toile .sa-paths { margin-top: .35rem; font-size: .85rem; }
     .sa-toile .sa-paths .sa-p { display: inline-flex; align-items: center; gap: .25rem; margin-right: .8rem; cursor: pointer; white-space: nowrap; }
@@ -185,7 +186,8 @@ declare(strict_types=1);
             img: S.img === 'a' ? 'a' : 'p',
             at: S.at === 'f' ? 'f' : 'm',
             an: S.an === 'v' ? 'v' : 'e',
-            rot: [0, 90, 180, 270].indexOf(parseInt(S.rot, 10)) >= 0 ? parseInt(S.rot, 10) : 0
+            rot: [0, 90, 180, 270].indexOf(parseInt(S.rot, 10)) >= 0 ? parseInt(S.rot, 10) : 0,
+            pdf: /^A[0-4][PL]$/.test(S.pdf || '') ? S.pdf : 'auto'
         };
     }
 
@@ -1247,20 +1249,74 @@ declare(strict_types=1);
         }).catch(function () { return null; });
     }
 
+    // Formats ISO en points (portrait : largeur × hauteur)
+    var PAPER = { A0: [2384, 3370], A1: [1684, 2384], A2: [1191, 1684], A3: [842, 1191], A4: [595, 842] };
+    function paper(code) { var p = PAPER[code.slice(0, 2)]; return code.charAt(2) === 'L' ? [p[1], p[0]] : [p[0], p[1]]; }
+
+    // Mise en page du PDF : taille de la page et réduction éventuelle (s < 1) pour tenir sur la page choisie
+    Toile.prototype.pdfPlan = function () {
+        var L = this.L, F = L.frame, M = 30, HEAD = 64, AX = L.tAxis === 'y' ? 34 : 0, FOOT = (L.tAxis === 'y' ? 46 : 64) + 12 * (this.sel.length - 1);
+        var need = function (s) { return [F.w * 0.75 * s + 2 * M + AX, F.h * 0.75 * s + HEAD + FOOT]; };
+        var fits = function (code) { var p = paper(code), n = need(1); return n[0] <= p[0] + 0.5 && n[1] <= p[1] + 0.5; };
+        var plan = { M: M, HEAD: HEAD, AX: AX, FOOT: FOOT, s: 1, fmt: this.S.pdf, better: '' };
+        if (this.S.pdf === 'auto') {
+            var n = need(1);
+            plan.PW = Math.max(842, n[0]);
+            plan.PH = Math.max(595, n[1]);
+            return plan;
+        }
+        var pg = paper(this.S.pdf);
+        plan.PW = pg[0];
+        plan.PH = pg[1];
+        plan.s = Math.min(1, (pg[0] - 2 * M - AX) / Math.max(1, F.w * 0.75), (pg[1] - HEAD - FOOT) / Math.max(1, F.h * 0.75));
+        if (plan.s < 1) {
+            // le plus petit format qui suffirait, dans la même orientation puis dans l'autre
+            var o = this.S.pdf.charAt(2), q = o === 'L' ? 'P' : 'L';
+            ['A4', 'A3', 'A2', 'A1', 'A0'].some(function (a) { if (fits(a + o)) { plan.better = a + o; return true; } return false; })
+                || ['A4', 'A3', 'A2', 'A1', 'A0'].some(function (a) { if (fits(a + q)) { plan.better = a + q; return true; } return false; });
+        }
+        return plan;
+    };
+    function fill(tpl) { var a = Array.prototype.slice.call(arguments, 1), i = 0; return String(tpl).replace(/%s/g, function () { return a[i++]; }); }
+
+    Toile.prototype.fmtName = function (code) {
+        var lab = this.data.labels;
+        return fill(code.charAt(2) === 'L' ? lab.fmtL : lab.fmtP, code.slice(0, 2));
+    };
+
+    // Export : si le format choisi est trop petit, on le dit avant de télécharger
     Toile.prototype.exportPdf = function () {
-        var self = this, urls = {};
+        var self = this, lab = this.data.labels, box = this.root.querySelector('.sa-pdfwarn');
         if (!this.L) { return Promise.resolve(); }
+        var plan = this.pdfPlan();
+        if (plan.s >= 1 || !box) { return this.makePdf(plan); }
+        var r = function (v) { return (Math.round(v * 10) / 10).toString().replace('.', DEC); };
+        box.innerHTML = '<p class="mb-2">' + esc(fill(lab.tooSmall, this.fmtName(plan.fmt), Math.round(plan.s * 100) + ' %', r(this.L.ypc / plan.s), r(this.L.ypc))) + '</p>'
+            + '<p class="mb-2 text-muted">' + esc(plan.better ? fill(lab.bigger, this.fmtName(plan.better)) : lab.noneBig) + '</p>'
+            + '<button type="button" class="btn btn-sm btn-primary sa-go">' + esc(lab.anyway) + '</button> '
+            + '<button type="button" class="btn btn-sm btn-outline-secondary sa-no">' + esc(lab.cancel) + '</button>';
+        box.hidden = false;
+        return new Promise(function (resolve) {
+            box.querySelector('.sa-go').addEventListener('click', function () { box.hidden = true; self.makePdf(plan).then(resolve); });
+            box.querySelector('.sa-no').addEventListener('click', function () { box.hidden = true; resolve(); });
+        });
+    };
+
+    Toile.prototype.makePdf = function (plan) {
+        var self = this, urls = {};
         Object.keys(this.L.box).forEach(function (x) { var im = self.imageOf(self.node(x, self.L)); if (im) { urls[im.u] = true; } });
         var images = {};
         var jobs = Object.keys(urls).map(function (u) { return toJpeg(u).then(function (im) { if (im) { images[u] = im; } }); });
-        return Promise.all(jobs).then(function () { self.buildPdf(images); });
+        return Promise.all(jobs).then(function () { self.buildPdf(images, plan); });
     };
 
-    Toile.prototype.buildPdf = function (images) {
+    Toile.prototype.buildPdf = function (images, plan) {
         var self = this, L = this.L, G = this.G, lab = this.data.labels, hl = this.hlIndex(), on = hl >= 0, many = this.sel.length > 1;
-        var k = 0.75, M = 30, HEAD = 64, AX = L.tAxis === 'y' ? 34 : 0, FOOT = (L.tAxis === 'y' ? 46 : 64) + 12 * (this.sel.length - 1);  // 1 px CSS = 0,75 pt : échelle réelle
+        plan = plan || this.pdfPlan();
+        // 1 px CSS = 0,75 pt : échelle réelle, multipliée par s si la page choisie est trop petite
+        var k = 0.75 * plan.s, M = plan.M, HEAD = plan.HEAD, AX = plan.AX, FOOT = plan.FOOT;
         var F = L.frame;
-        var PW = Math.max(842, F.w * k + 2 * M + AX), PH = Math.max(595, F.h * k + HEAD + FOOT);
+        var PW = plan.PW, PH = plan.PH;
         var ox = AX + (PW - AX - F.w * k) / 2 - F.x * k;
         var X = function (px) { return ox + px * k; }, Y = function (py) { return PH - HEAD - (py - F.y) * k; };
         var ops = [], links = [], xobj = [], imgIndex = {};
@@ -1295,7 +1351,7 @@ declare(strict_types=1);
         var sn = (this.nodes[this.data.self] || {}).n || this.data.self;
         var rn = this.sel.map(function (si) { return self.sets[si].name; }).join(', ');
         text(lab.title + ' — ' + sn + ' ' + lab.and + ' ' + rn, M, PH - 34, 15, 'F2');
-        text(this.data.date + ' — ' + location.host + ' — ' + (Math.round(L.ypc * 10) / 10) + ' ' + lab.perCm, M, PH - 50, 8, 'F1', '#6c757d');
+        text(this.data.date + ' — ' + location.host + ' — ' + (Math.round(L.ypc / plan.s * 10) / 10).toString().replace('.', DEC) + ' ' + lab.perCm + (plan.fmt !== 'auto' ? ' — ' + this.fmtName(plan.fmt) : ''), M, PH - 50, 8, 'F1', '#6c757d');
 
         // Repères du temps
         var step = tickStep(L.k * k), first = Math.ceil(L.minY / step) * step;
@@ -1322,7 +1378,7 @@ declare(strict_types=1);
             ops.push((lit(c.p) ? rgb('#d63384') + ' RG 2.4' : rgb('#a9a9a9') + ' RG 1.1') + ' w ' + (c.dash ? '[4 3] 0 d' : '[] 0 d'));
             ops.push(segOps(c.segs));
         });
-        G.infs.forEach(function (c) { text('∞', X(c.x) - 3.5, Y(c.y) - 3, 9, 'F1', '#9a9a9a'); });
+        G.infs.forEach(function (c) { text('∞', X(c.x) - 4.6 * k, Y(c.y) - 4 * k, 12 * k, 'F1', '#9a9a9a'); });
         G.edges.forEach(function (g) {
             ops.push((lit(g.p) ? rgb('#d63384') + ' RG 2.6' : rgb(g.color) + ' RG 1.4') + ' w ' + (g.dash ? '[4 3] 0 d' : '[] 0 d'));
             ops.push(segOps(g.segs));
@@ -1377,7 +1433,7 @@ declare(strict_types=1);
             if (n.u) {
                 if (bl.w) {
                     ops.push(rgb('#f1f3f5') + ' rg ' + rgb('#adb5bd') + ' RG 0.6 w ' + rrect(bx + bl.w.x * k, top - (bl.w.y + bl.w.s) * k, bl.w.s * k, bl.w.s * k, 2) + ' B');
-                    text('W', bx + (bl.w.x + 4.2) * k, top - (bl.w.y + 12) * k, 7.5, 'F2', '#495057');
+                    text('W', bx + (bl.w.x + 4.2) * k, top - (bl.w.y + 12) * k, 10 * k, 'F2', '#495057');
                 }
                 links.push([bx, by, bx + bw, by + bh, new URL(n.u, location.href).href]);
             }

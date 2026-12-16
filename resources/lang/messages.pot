@@ -332,3 +332,30 @@ msgstr ""
 
 msgid "Zoom out"
 msgstr ""
+
+msgid "%s landscape format"
+msgstr ""
+
+msgid "%s portrait format"
+msgstr ""
+
+msgid "Automatic (true scale)"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Download anyway"
+msgstr ""
+
+msgid "Even A0 is too small for the true scale."
+msgstr ""
+
+msgid "PDF format"
+msgstr ""
+
+msgid "The %s format is too small: the kinship web is reduced to %s (1 cm = %s years instead of %s)."
+msgstr ""
+
+msgid "The %s format would be large enough for the true scale."
+msgstr ""

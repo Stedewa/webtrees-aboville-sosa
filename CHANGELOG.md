@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.2.0 — 2026-12
+- PDF export: paper format in ⚙ — automatic (true scale, as before) or A0 to A4, portrait or
+  landscape. If the kinship web does not fit, it is reduced to one page after a warning that
+  gives the reduced scale and the smallest format that would be large enough.
+
 ## 7.1.0 — 2026-12
 - Links from other modules: a page address ending in `#sa-ref=I45` opens the
   *Links & S.-d'A.* tab with I45 as the only reference shown (temporary if not in a list).

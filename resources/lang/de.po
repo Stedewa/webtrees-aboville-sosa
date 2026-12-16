@@ -334,3 +334,30 @@ msgstr "Vergrößern"
 
 msgid "Zoom out"
 msgstr "Verkleinern"
+
+msgid "%s landscape format"
+msgstr "%s Querformat"
+
+msgid "%s portrait format"
+msgstr "%s Hochformat"
+
+msgid "Automatic (true scale)"
+msgstr "Automatisch (echter Maßstab)"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Download anyway"
+msgstr "Trotzdem herunterladen"
+
+msgid "Even A0 is too small for the true scale."
+msgstr "Selbst A0 ist für den echten Maßstab zu klein."
+
+msgid "PDF format"
+msgstr "PDF-Format"
+
+msgid "The %s format is too small: the kinship web is reduced to %s (1 cm = %s years instead of %s)."
+msgstr "Das Format %s ist zu klein: Das Verwandtschaftsnetz wird auf %s verkleinert (1 cm = %s Jahre statt %s)."
+
+msgid "The %s format would be large enough for the true scale."
+msgstr "Das Format %s würde für den echten Maßstab ausreichen."

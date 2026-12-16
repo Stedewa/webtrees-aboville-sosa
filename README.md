@@ -67,8 +67,9 @@ Private individuals are drawn as “Private”, without dates, image or coat of 
   administrators can save them as the site defaults.
 - **Coat of arms**: a media object of type *Coat of arms* linked to the individual. Without one,
   the coat of arms of the nearest ancestor in the paternal line with the same surname is shown.
-- Click a box for its facts, **W** to open the individual's page, **PDF** for a vector PDF at true
-  scale with clickable boxes.
+- Click a box for its facts, **W** to open the individual's page, **PDF** for a vector PDF with
+  clickable boxes: at true scale on a page of the right size (automatic), or on a chosen format
+  from A0 to A4, portrait or landscape — reduced to fit, after a warning, if it is too small.
 
 ### Links from other modules
 

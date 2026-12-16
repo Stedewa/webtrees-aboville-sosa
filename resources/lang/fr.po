@@ -334,3 +334,30 @@ msgstr "Agrandir"
 
 msgid "Zoom out"
 msgstr "Réduire"
+
+msgid "%s landscape format"
+msgstr "%s paysage"
+
+msgid "%s portrait format"
+msgstr "%s portrait"
+
+msgid "Automatic (true scale)"
+msgstr "Automatique (échelle réelle)"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Download anyway"
+msgstr "Télécharger quand même"
+
+msgid "Even A0 is too small for the true scale."
+msgstr "Même le format A0 est trop petit pour l’échelle réelle."
+
+msgid "PDF format"
+msgstr "Format PDF"
+
+msgid "The %s format is too small: the kinship web is reduced to %s (1 cm = %s years instead of %s)."
+msgstr "Le format %s est trop petit : la Toile est réduite à %s (1 cm = %s ans au lieu de %s)."
+
+msgid "The %s format would be large enough for the true scale."
+msgstr "Le format %s suffirait pour l’échelle réelle."
